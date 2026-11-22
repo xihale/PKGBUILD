@@ -20,8 +20,8 @@ jobs:
           set -e
           echo "Fetching the latest version from GitHub releases..."
           for i in 1 2 3; do
-            RELEASE_INFO=$(curl -s --retry 3 --retry-delay 2 -H "Authorization: token $GITHUB_TOKEN" https://api.github.com/repos/2dust/v2rayN/releases/latest)
-            LATEST_VERSION=$(echo "$RELEASE_INFO" | jq -r .tag_name | sed 's/^v//')
+            RELEASE_INFO=$(curl -s --retry 3 --retry-delay 2 -H "Authorization: token $GITHUB_TOKEN" "https://api.github.com/repos/2dust/v2rayN/releases?per_page=1")
+            LATEST_VERSION=$(echo "$RELEASE_INFO" | jq -r '.[0].tag_name' | sed 's/^v//')
             
             if [ -n "$LATEST_VERSION" ] && [ "$LATEST_VERSION" != "null" ]; then
               echo "Latest version fetched: $LATEST_VERSION"
@@ -145,7 +145,7 @@ jobs:
 
           # Update PKGBUILD
           sed -i "s/^sha256sums_x86_64=.*/sha256sums_x86_64=('$X86_64_SHA256SUM')/" PKGBUILD
-          sed -i "s/^sha256sums_arm64=.*/sha256sums_arm64=('$ARM64_SHA256SUM')/" PKGBUILD
+          sed -i "s/^sha256sums_aarch64=.*/sha256sums_aarch64=('$ARM64_SHA256SUM')/" PKGBUILD
 
           # Cleanup downloaded files
           rm v2rayN-linux-64.zip v2rayN-linux-arm64.zip
